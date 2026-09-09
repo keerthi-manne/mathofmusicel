@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Auris — Environmental Sound Awareness</title>
+  <meta name="description" content="Real-time environmental sound awareness for deaf and hard-of-hearing users, in the browser. Audio never leaves your device." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- CRITICAL full-screen alert overlay (hidden by default) -->
+  <div id="critical-overlay" class="critical-overlay" hidden>
+    <div class="critical-inner">
+      <div id="critical-icon" class="critical-icon">🚨</div>
+      <div id="critical-title" class="critical-title">SMOKE ALARM</div>
+      <div id="critical-conf" class="critical-conf">99%</div>
+      <div class="critical-hint">Take action now. Tap to acknowledge.</div>
+      <button id="critical-ack" class="critical-ack">Acknowledge</button>
+    </div>
+  </div>
+
+  <!-- Settings slide-over -->
+  <div id="settings-panel" class="settings-panel" hidden>
+    <div class="settings-header">
+      <h2>Sound settings</h2>
+      <button id="settings-close" class="ghost-btn">Done</button>
+    </div>
+    <div id="settings-body" class="settings-body"></div>
+    <div class="settings-footer muted">
+      Lower threshold = more sensitive (more alerts). Critical sounds default low so they're never missed.
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">👂</span>
+      <span class="name">Auris</span>
+    </div>
+    <div id="status" class="status status-off">Loading model…</div>
+    <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+  </header>
+
+  <main class="container">
+    <section class="panel start-panel">
+      <h1>Hear the sounds you can't.</h1>
+      <p class="lede">Auris listens to your environment in real time and alerts you to doorbells, phones, smoke alarms, a crying baby, someone calling your name — right in your browser. Audio never leaves your device.</p>
+      <button id="start-btn" class="start-btn" disabled>Enable microphone</button>
+      <div id="perm-error" class="perm-error" hidden>Microphone access is required. Please allow it and reload.</div>
+      <div class="start-hint muted">No mic? <a href="#" id="demo-link">Try demo mode</a> after starting (plays built-in test sounds).</div>
+    </section>
+
+    <section id="live-panel" class="panel live-panel" hidden>
+      <div class="live-header">
+        <div class="live-dot"></div>
+        <span>Listening…</span>
+        <button id="demo-btn" class="ghost-btn" title="Play built-in test sounds">Demo</button>
+        <button id="stop-btn" class="ghost-btn danger">Stop</button>
+      </div>
+
+      <div id="now-detected" class="now-detected">
+        <span class="now-label">Now hearing:</span>
+        <span id="now-sound" class="now-sound">—</span>
+        <span id="now-conf" class="now-conf"></span>
+      </div>
+
+      <div class="confidence-bar-wrap">
+        <div id="confidence-bar" class="confidence-bar"></div>
+      </div>
+
+      <!-- Spectrogram -->
+      <div class="spec-section">
+        <div class="spec-label">What Auris hears <span class="muted">(log-mel spectrogram)</span></div>
+        <canvas id="spec-canvas" class="spec-canvas"></canvas>
+      </div>
+
+      <!-- Top-5 -->
+      <details class="top-section">
+        <summary>Top 5 sounds detected</summary>
+        <div id="top-list" class="top-list"><span class="muted">—</span></div>
+      </details>
+
+      <!-- Custom sound training -->
+      <div class="train-section">
+        <h2>Your own sounds</h2>
+        <p class="muted">Record your doorbell or your name in 5 seconds. Auris learns to recognize <em>your</em> sound, not a generic one. Only the embedding vector is stored — never the audio.</p>
+        <div id="train-controls" class="train-controls">
+          <input id="train-name" type="text" placeholder="Name (e.g. My doorbell)" maxlength="24" />
+          <button id="train-btn" class="train-btn">Record 5s</button>
+        </div>
+        <div id="train-status" class="train-status"></div>
+        <div id="custom-list" class="custom-list"></div>
+      </div>
+    </section>
+
+    <section id="history-panel" class="panel history-panel" hidden>
+      <h2>Sound history</h2>
+      <div id="history" class="history"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>On-device inference · Audio never uploaded · <a href="https://github.com/" target="_blank" rel="noopener">Source</a></span>
+  </footer>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

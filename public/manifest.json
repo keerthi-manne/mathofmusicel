@@ -1,0 +1,13 @@
+{
+  "name": "Auris — Environmental Sound Awareness",
+  "short_name": "Auris",
+  "description": "Real-time environmental sound awareness for deaf and hard-of-hearing users. Audio never leaves your device.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "portrait",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
