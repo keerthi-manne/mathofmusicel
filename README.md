@@ -2,6 +2,9 @@
 
 > **Hear the sounds you can't.** Auris listens to your environment in real time and alerts you to doorbells, phones, smoke alarms, a crying baby, someone calling your name — right in your browser. **Audio never leaves your device.**
 
+**Live demo:** https://georgefifth.github.io/auris/
+**Source:** https://github.com/Georgefifth/auris
+
 Built for **UPAI-Hackdays** (Sep 10, 2026).
 
 ## What it does
