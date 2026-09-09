@@ -1,31 +1,30 @@
 // Auris service worker — caches the app shell + model for offline use.
 const CACHE = 'auris-v1';
+const SCOPE = self.registration.scope; // e.g. https://host/auris/
 const SHELL = [
-  '/',
-  '/index.html',
-  '/main.js',
-  '/style.css',
-  '/manifest.json',
-  '/icon.svg',
-  '/yamnet_class_map.csv',
-  '/auris-processor.js',
-  '/sounds/doorbell.wav',
-  '/sounds/phone.ogg',
-  '/sounds/baby.ogg',
-  '/sounds/smoke_alarm.ogg',
-  '/sounds/siren.ogg',
-  '/model/model.json',
-  '/model/group1-shard1of4.bin',
-  '/model/group1-shard2of4.bin',
-  '/model/group1-shard3of4.bin',
-  '/model/group1-shard4of4.bin',
+  '',
+  'index.html',
+  'manifest.json',
+  'icon.svg',
+  'yamnet_class_map.csv',
+  'auris-processor.js',
+  'sounds/doorbell.wav',
+  'sounds/phone.ogg',
+  'sounds/baby.ogg',
+  'sounds/smoke_alarm.ogg',
+  'sounds/siren.ogg',
+  'model/model.json',
+  'model/group1-shard1of4.bin',
+  'model/group1-shard2of4.bin',
+  'model/group1-shard3of4.bin',
+  'model/group1-shard4of4.bin',
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // cache shell; model + icons cached on first fetch
-    await cache.addAll(SHELL).catch(() => {});
+    // cache shell (relative to scope); ignore individual failures
+    await Promise.all(SHELL.map((p) => cache.add(new URL(p, SCOPE)).catch(() => {})));
     self.skipWaiting();
   })());
 });
@@ -45,7 +44,6 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(req);
     const fetchPromise = fetch(req).then((res) => {
-      // cache successful same-origin responses (app shell + model + sounds)
       if (res && res.ok && new URL(req.url).origin === self.location.origin) {
         cache.put(req, res.clone()).catch(() => {});
       }

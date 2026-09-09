@@ -1,7 +1,10 @@
 // Auris — Environmental Sound Awareness for deaf / hard-of-hearing users.
-// On-device inference with TensorFlow.js + YAMNet (loaded from TF Hub).
+// On-device inference with TensorFlow.js + YAMNet (bundled locally).
 // Audio never leaves the browser.
 import * as tf from '@tensorflow/tfjs';
+
+const BASE = import.meta.env.BASE_URL; // '/' in dev, '/auris/' on GitHub Pages
+const url = (p) => BASE + p.replace(/^\//, '');
 
 // ---------- Config ----------
 const TARGET_RATE = 16000;          // YAMNet expects 16kHz mono
@@ -10,7 +13,7 @@ const HOP = 7800;                    // 0.4875s hop (50% overlap)
 const DEBOUNCE_FRAMES = 3;          // consecutive frames above threshold to fire
 const COOLDOWN_MS = 5000;           // suppress same sound re-fire for 5s
 const HISTORY_MAX = 50;
-const MODEL_URL = '/model/model.json';   // bundled locally (TF Hub URL is 403 since Kaggle migration)
+const MODEL_URL = url('model/model.json');   // bundled locally (TF Hub URL is 403 since Kaggle migration)
 
 // Preset sound categories. Each maps to YAMNet AudioSet class display names
 // (substring match). Each has a default priority + threshold (user-adjustable).
@@ -151,7 +154,7 @@ async function init() {
   try {
     statusEl.textContent = 'Loading AI model…';
     statusEl.className = 'status status-loading';
-    const csvRes = await fetch('/yamnet_class_map.csv');
+    const csvRes = await fetch(url('yamnet_class_map.csv'));
     const csvText = await csvRes.text();
     classNames = parseClassMap(csvText);
     yamnetModel = await tf.loadGraphModel(MODEL_URL);
@@ -174,7 +177,7 @@ async function init() {
     statusEl.className = 'status status-ready';
     // PWA service worker
     if ('serviceWorker' in navigator) {
-      try { await navigator.serviceWorker.register('/sw.js'); } catch (e) { console.warn('SW', e); }
+      try { await navigator.serviceWorker.register(url('sw.js'), { scope: BASE }); } catch (e) { console.warn('SW', e); }
     }
     // notifications permission prompt deferred until user action
   } catch (err) {
@@ -285,7 +288,7 @@ async function start() {
   // Try AudioWorklet first; fall back to ScriptProcessorNode
   useWorklet = false;
   try {
-    await audioCtx.audioWorklet.addModule('/auris-processor.js');
+    await audioCtx.audioWorklet.addModule(url('auris-processor.js'));
     workletNode = new AudioWorkletNode(audioCtx, 'auris-processor', {
       numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1,
     });
@@ -524,7 +527,7 @@ function vibrate(pattern) {
 function notify(title, body, tag) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
-    const n = new Notification('Auris: ' + title, { body, tag: 'auris-' + tag, icon: '/icon.svg' });
+    const n = new Notification('Auris: ' + title, { body, tag: 'auris-' + tag, icon: url('icon.svg') });
     n.onclick = () => { window.focus(); n.close(); };
   } catch {}
 }
@@ -637,11 +640,11 @@ demoBtn.addEventListener('click', runDemo);
 $('demo-link').addEventListener('click', (e) => { e.preventDefault(); runDemo(); });
 
 async function playDemoSound(name) {
-  let url = `/sounds/${name}.wav`;
-  let res = await fetch(url);
+  let surl = url(`sounds/${name}.wav`);
+  let res = await fetch(surl);
   if (!res.ok) {
-    url = `/sounds/${name}.ogg`;
-    res = await fetch(url);
+    surl = url(`sounds/${name}.ogg`);
+    res = await fetch(surl);
   }
   let audioBuf;
   try {
