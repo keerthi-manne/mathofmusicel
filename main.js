@@ -683,7 +683,61 @@ function feedSamplesToInference(samples) {
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+// ---------- Tutorial / onboarding ----------
+const tutorialEl = $('tutorial');
+const tutorialSteps = $('tutorial-steps');
+const tutorialBar = $('tutorial-bar');
+const tutorialDots = $('tutorial-dots');
+const tutorialBack = $('tutorial-back');
+const tutorialNext = $('tutorial-next');
+const tutorialSkip = $('tutorial-skip');
+const helpBtn = $('help-btn');
+let tutorialStep = 0;
+const TUTORIAL_TOTAL = 5;
+
+function buildDots() {
+  tutorialDots.innerHTML = '';
+  for (let i = 0; i < TUTORIAL_TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'tutorial-dot' + (i === tutorialStep ? ' active' : '');
+    d.addEventListener('click', () => goToStep(i));
+    tutorialDots.appendChild(d);
+  }
+}
+
+function goToStep(n) {
+  tutorialStep = n;
+  const steps = tutorialSteps.querySelectorAll('.tutorial-step');
+  steps.forEach((s, i) => { s.hidden = i !== n; });
+  tutorialBar.style.width = ((n + 1) / TUTORIAL_TOTAL) * 100 + '%';
+  tutorialBack.disabled = n === 0;
+  tutorialNext.textContent = n === TUTORIAL_TOTAL - 1 ? 'Get started' : 'Next';
+  buildDots();
+}
+
+function openTutorial() {
+  tutorialEl.hidden = false;
+  goToStep(0);
+}
+function closeTutorial() {
+  tutorialEl.hidden = true;
+  try { localStorage.setItem('auris_tutorial_seen', '1'); } catch {}
+}
+
+tutorialNext.addEventListener('click', () => {
+  if (tutorialStep < TUTORIAL_TOTAL - 1) goToStep(tutorialStep + 1);
+  else closeTutorial();
+});
+tutorialBack.addEventListener('click', () => { if (tutorialStep > 0) goToStep(tutorialStep - 1); });
+tutorialSkip.addEventListener('click', closeTutorial);
+helpBtn.addEventListener('click', openTutorial);
+
 // ---------- Wire up ----------
 startBtn.addEventListener('click', start);
 stopBtn.addEventListener('click', stop);
 init();
+
+// Show tutorial on first visit
+let tutorialSeen = false;
+try { tutorialSeen = localStorage.getItem('auris_tutorial_seen') === '1'; } catch {}
+if (!tutorialSeen) openTutorial();

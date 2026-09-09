@@ -35,12 +35,84 @@
     </div>
   </div>
 
+  <!-- Tutorial / onboarding modal -->
+  <div id="tutorial" class="tutorial" hidden>
+    <div class="tutorial-card">
+      <button id="tutorial-skip" class="tutorial-skip" aria-label="Skip tutorial">✕</button>
+      <div class="tutorial-progress">
+        <div id="tutorial-bar" class="tutorial-bar"></div>
+      </div>
+      <div id="tutorial-steps" class="tutorial-steps">
+        <!-- Step 1: Welcome -->
+        <div class="tutorial-step" data-step="0">
+          <div class="tutorial-emoji">👂</div>
+          <h2>Welcome to Auris</h2>
+          <p>Auris listens to the sounds around you and alerts you to the ones you might miss — doorbells, phones, smoke alarms, a crying baby, someone calling your name.</p>
+          <p class="muted">It runs entirely in your browser. <strong>Audio never leaves your device.</strong></p>
+          <p class="muted">Built for deaf and hard-of-hearing users — and anyone who works with noise-cancelling headphones on.</p>
+        </div>
+        <!-- Step 2: Listen -->
+        <div class="tutorial-step" data-step="1" hidden>
+          <div class="tutorial-emoji">🎙️</div>
+          <h2>Start listening</h2>
+          <p>Click <strong>"Enable microphone"</strong> and grant permission. Auris will start classifying sounds in real time.</p>
+          <p>No microphone? Or want to test first? Click <strong>"Demo mode"</strong> to play built-in test sounds — no mic needed.</p>
+          <div class="tutorial-tip">
+            <span class="tip-icon">💡</span>
+            <span>The status badge at the top turns green when listening.</span>
+          </div>
+        </div>
+        <!-- Step 3: Alerts -->
+        <div class="tutorial-step" data-step="2" hidden>
+          <div class="tutorial-emoji">🚨</div>
+          <h2>How alerts work</h2>
+          <p>Auris sorts sounds into three priority tiers:</p>
+          <ul class="tutorial-list">
+            <li><span class="pri critical">CRITICAL</span> Smoke alarm, siren, glass breaking → <strong>full-screen red overlay + vibration</strong>. Impossible to miss.</li>
+            <li><span class="pri high">HIGH</span> Doorbell, phone, baby crying, alarm clock → prominent toast + short vibration.</li>
+            <li><span class="pri normal">NORMAL</span> Knocking, dog barking → quiet toast.</li>
+          </ul>
+          <p class="muted">Critical sounds use a low confidence threshold — better to false-alarm than miss a smoke alarm.</p>
+        </div>
+        <!-- Step 4: Custom sounds -->
+        <div class="tutorial-step" data-step="3" hidden>
+          <div class="tutorial-emoji">⭐</div>
+          <h2>Teach it your sounds</h2>
+          <p>Generic doorbells don't sound like <em>yours</em>. Record your own doorbell or your name in 5 seconds, and Auris learns to recognize <strong>your</strong> specific sound.</p>
+          <div class="tutorial-tip">
+            <span class="tip-icon">🔒</span>
+            <span>Only a 1024-number embedding vector is stored — <strong>never the audio itself</strong>.</span>
+          </div>
+          <p class="muted">Find the "Your own sounds" section after you start listening.</p>
+        </div>
+        <!-- Step 5: Settings -->
+        <div class="tutorial-step" data-step="4" hidden>
+          <div class="tutorial-emoji">⚙️</div>
+          <h2>Tune it to your world</h2>
+          <p>Click the <strong>⚙️</strong> button in the top bar to open settings:</p>
+          <ul class="tutorial-list">
+            <li>Toggle any sound on/off</li>
+            <li>Adjust sensitivity per sound (lower = more alerts)</li>
+            <li>Critical sounds default sensitive; normal sounds default conservative</li>
+          </ul>
+          <p class="muted">Your settings are saved on this device.</p>
+        </div>
+      </div>
+      <div class="tutorial-nav">
+        <button id="tutorial-back" class="ghost-btn" disabled>Back</button>
+        <div id="tutorial-dots" class="tutorial-dots"></div>
+        <button id="tutorial-next" class="tutorial-next">Next</button>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <span class="logo">👂</span>
       <span class="name">Auris</span>
     </div>
     <div id="status" class="status status-off">Loading model…</div>
+    <button id="help-btn" class="icon-btn" title="Tutorial" aria-label="Tutorial">?</button>
     <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
   </header>
 

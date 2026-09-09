@@ -8,6 +8,10 @@
 > 性质：开放命题、新手友好、AI 必须有意义地参与（禁止只套个 chatbot API）
 > 截止：**2026-09-10 17:30 IST = 北京时间 2026-09-10 20:00**（约 24 小时冲刺）
 > 调研快照：2026-09-09，项目画廊**尚未公开**，无法看竞品（见第 2 节）
+>
+> **部署状态**：✅ 已部署到 https://georgefifth.github.io/auris/ （GitHub Pages + Actions 自动部署）
+> **代码仓库**：https://github.com/Georgefifth/auris
+> **Devpost 文案**：见 DEVPOST.md
 
 ---
 
