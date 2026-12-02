@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1117" />
   <title>Auris — Environmental Sound Awareness</title>
   <meta name="description" content="Real-time environmental sound awareness for deaf and hard-of-hearing users, in the browser. Audio never leaves your device." />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <!-- CRITICAL full-screen alert overlay (hidden by default) -->
-  <div id="critical-overlay" class="critical-overlay" hidden>
+  <div id="critical-overlay" class="critical-overlay" role="alertdialog" aria-modal="true" aria-labelledby="critical-title" hidden>
     <div class="critical-inner">
-      <div id="critical-icon" class="critical-icon">🚨</div>
+      <div id="critical-icon" class="critical-icon" aria-hidden="true">🚨</div>
       <div id="critical-title" class="critical-title">SMOKE ALARM</div>
       <div id="critical-conf" class="critical-conf">99%</div>
       <div class="critical-hint">Take action now. Tap to acknowledge.</div>
@@ -133,11 +133,13 @@
         <button id="stop-btn" class="ghost-btn danger">Stop</button>
       </div>
 
-      <div id="now-detected" class="now-detected">
+      <div id="now-detected" class="now-detected" aria-live="polite">
         <span class="now-label">Now hearing:</span>
         <span id="now-sound" class="now-sound">—</span>
         <span id="now-conf" class="now-conf"></span>
       </div>
+
+      <div id="uncertainty-state" class="uncertainty-state muted" aria-live="polite">Waiting for a sound</div>
 
       <div class="confidence-bar-wrap">
         <div id="confidence-bar" class="confidence-bar"></div>
@@ -147,6 +149,37 @@
       <div class="spec-section">
         <div class="spec-label">What Auris hears <span class="muted">(log-mel spectrogram)</span></div>
         <canvas id="spec-canvas" class="spec-canvas"></canvas>
+      </div>
+
+      <!-- Dual Visualizer: Waveform (time domain) + FFT Spectrum (frequency domain) -->
+      <div class="viz-section">
+        <div class="viz-header">
+          <div class="viz-col-label">
+            <span class="viz-title">Waveform</span>
+            <span class="muted">amplitude(t) · time domain</span>
+          </div>
+          <div class="viz-col-label">
+            <span class="viz-title">FFT Spectrum</span>
+            <span class="muted">|X(f)| · log-scale frequency bins</span>
+          </div>
+        </div>
+        <div class="viz-dual">
+          <canvas id="waveform-canvas" class="viz-canvas"></canvas>
+          <canvas id="fft-canvas" class="viz-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Confidence History Chart (60-second rolling window) -->
+      <div class="conf-history-section">
+        <div class="conf-label">AI confidence over time
+          <span class="muted">(60s rolling window
+            &nbsp;·&nbsp;<span class="thresh-ref">— threshold</span>
+            &nbsp;·&nbsp;<span style="color:#ff3b30">■</span> CRITICAL
+            &nbsp;<span style="color:#ff9500">■</span> HIGH
+            &nbsp;<span style="color:#4f8cff">■</span> NORMAL)
+          </span>
+        </div>
+        <canvas id="conf-canvas" class="conf-canvas"></canvas>
       </div>
 
       <!-- Top-5 -->
@@ -163,13 +196,28 @@
           <input id="train-name" type="text" placeholder="Name (e.g. My doorbell)" maxlength="24" />
           <button id="train-btn" class="train-btn">Record 5s</button>
         </div>
-        <div id="train-status" class="train-status"></div>
+        <div class="recording-meter" aria-label="Recording level">
+          <span id="recording-level" class="recording-level"></span>
+        </div>
+        <div id="train-status" class="train-status" aria-live="polite"></div>
         <div id="custom-list" class="custom-list"></div>
       </div>
     </section>
 
     <section id="history-panel" class="panel history-panel" hidden>
-      <h2>Sound history</h2>
+      <div class="history-header">
+        <h2>Sound history</h2>
+        <div class="history-actions">
+          <select id="history-filter" aria-label="Filter sound history">
+            <option value="ALL">All sounds</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="NORMAL">Normal</option>
+          </select>
+          <button id="history-export" class="ghost-btn" type="button">Export CSV</button>
+          <button id="history-clear" class="ghost-btn danger" type="button">Clear</button>
+        </div>
+      </div>
       <div id="history" class="history"></div>
     </section>
   </main>
@@ -178,6 +226,10 @@
     <span>On-device inference · Audio never uploaded · <a href="https://github.com/Georgefifth/auris" target="_blank" rel="noopener">Source</a></span>
   </footer>
 
-  <script type="module" src="/main.js"></script>
+  <div class="safety-note">
+        <strong>Prototype safety notice:</strong> Auris is an awareness aid, not a certified emergency alarm or replacement for working smoke, security, or hearing safety systems.
+      </div>
+
+  <script type="module" src="./main.js"></script>
 </body>
 </html>
